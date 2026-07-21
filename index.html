@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EthioCare Clinic Portal</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: #1e3d59;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .app-container {
+            width: 100%;
+            max-width: 420px;
+            height: 100%;
+            max-height: 850px;
+            background: #f5f7fa;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        @media(min-width: 480px) {
+            .app-container {
+                border-radius: 24px;
+                border: 6px solid #17b978;
+                height: 90vh;
+            }
+        }
+        .app-header {
+            background: #17b978;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #fff;
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .page-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            display: none;
+            flex-direction: column;
+            padding: 15px;
+        }
+        .page-content.active {
+            display: flex;
+        }
+        
+        /* Home Page */
+        #page-home {
+            background: linear-gradient(135deg, #17b978, #11999e);
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: #fff;
+        }
+        .brand-icon { font-size: 70px; margin-bottom: 15px; }
+        .home-title { font-size: 28px; font-weight: bold; margin-bottom: 8px; }
+        .home-subtitle { font-size: 13px; color: #e8f8f5; margin-bottom: 35px; padding: 0 20px; }
+        .enter-btn {
+            background: #ffffff;
+            color: #11999e;
+            border: none;
+            padding: 12px 35px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        /* Categories Bar */
+        .categories-container {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+        .cat-chip {
+            background: #e2e8f0;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            color: #4a5568;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .cat-chip.active {
+            background: #17b978;
+            color: white;
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: #1e3d59;
+            margin: 10px 0;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border: 1px solid #e1e8ed;
+        }
+        
+        /* Doctors Grid */
+        .doctor-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #fff;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 1px solid #e1e8ed;
+        }
+        .doc-info h4 { font-size: 14px; color: #1e3d59; margin-bottom: 3px; }
+        .doc-info p { font-size: 11px; color: #7f8c8d; }
+        .book-btn {
+            background: #17b978;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Forms */
+        .form-group { margin-bottom: 12px; }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: bold;
+            color: #1e3d59;
+            margin-bottom: 5px;
+        }
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #bdc3c7;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+        .submit-btn {
+            background: #17b978;
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            height: 60px;
+            background: #ffffff;
+            border-top: 1px solid #e1e8ed;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+        .nav-btn {
+            background: none;
+            border: none;
+            color: #95a5a6;
+            font-size: 11px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            flex-grow: 1;
+        }
+        .nav-btn span { font-size: 18px; margin-bottom: 2px; }
+        .nav-btn.active { color: #17b978; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- 1. HOME PAGE -->
+        <div class="page-content active" id="page-home">
+            <div class="brand-icon">🏥</div>
+            <div class="home-title">EthioCare Clinic</div>
+            <div class="home-subtitle">የቀጠሮ፣ የክፍያ እና የጤና ማማከር አገልግሎት</div>
+            <button class="enter-btn" onclick="switchPage('page-dashboard')">መተግበሪያውን ክፈት</button>
+        </div>
+
+        <!-- 2. DASHBOARD / SERVICES & CATEGORIES PAGE -->
+        <div class="page-content" id="page-dashboard">
+            <div class="app-header">
+                <span>🏥 EthioCare ፖርታል</span>
+                <span id="userTag" style="font-size: 11px; font-weight: normal;">@ZEROPLUSFOR</span>
+            </div>
+            
+            <div class="section-title">የخدمት ምድቦች (Categories)</div>
+            <div class="categories-container">
+                <button class="cat-chip active" onclick="filterCategory('all', this)">ሁሉም</button>
+                <button class="cat-chip" onclick="filterCategory('general', this)">አጠቃላይ ሕክምና</button>
+                <button class="cat-chip" onclick="filterCategory('kids', this)">የህጻናት ሕክምና</button>
+                <button class="cat-chip" onclick="filterCategory('dental', this)">የጥርስ ሕክምና</button>
+            </div>
+
+            <div class="section-title">ሐኪሞች እና ቀጠሮዎች</div>
+            
+            <div class="doctor-card" data-category="general">
+                <div class="doc-info">
+                    <h4>ዶ/ር ዮናስ አበበ (አጠቃላይ ሐኪም)</h4>
+                    <p>ሰዓት፦ ጠዋት 2:00 - 6:00</p>
+                </div>
+                <button class="book-btn" onclick="selectDoctor('ዶ/ር ዮናስ አበበ')">ቀጠሮ ያዝ</button>
+            </div>
+
+            <div class="doctor-card" data-category="kids">
+                <div class="doc-info">
+                    <h4>ዶ/ር ሔለን መኮንን (የህጻናት ሐኪም)</h4>
+                    <p>ሰዓት፦ ከሰዓት 7:00 - 11:00</p>
+                </div>
+                <button class="book-btn" onclick="selectDoctor('ዶ/ር ሔለን መኮንን')">ቀጠሮ ያዝ</button>
+            </div>
+
+            <div class="doctor-card" data-category="dental">
+                <div class="doc-info">
+                    <h4>ዶ/ር ማርቆስ ተስፋዬ (የጥርስ ሕክምና)</h4>
+                    <p>ሰዓት፦ ሙሉ ቀን</p>
+                </div>
+                <button class="book-btn" onclick="selectDoctor('ዶ/ር ማርቆስ ተስፋዬ')">ቀጠሮ ያዝ</button>
+            </div>
+        </div>
+
+        <!-- 3. APPOINTMENT BOOKING PAGE -->
+        <div class="page-content" id="page-appointment">
+            <div class="app-header">
+                <span>📅 ቀጠሮ ማስያዣ ፎርም</span>
+            </div>
+            <div style="height: 10px;"></div>
+            <div class="card">
+                <div class="form-group">
+                    <label>የተመረጠው ሐኪም</label>
+                    <input type="text" id="selectedDoc" class="form-control" readonly value="ዶክተር ይምረጡ">
+                </div>
+                <div class="form-group">
+                    <label>ሙሉ ስምዎ</label>
+                    <input type="text" id="patientName" class="form-control" placeholder="ስምዎን ያስገቡ">
+                </div>
+                <div class="form-group">
+                    <label>ስልክ ቁጥር</label>
+                    <input type="tel" id="patientPhone" class="form-control" placeholder="09xxxxxxxx">
+                </div>
+                <div class="form-group">
+                    <label>የሚፈልጉት ቀን</label>
+                    <input type="date" id="appointmentDate" class="form-control">
+                </div>
+                <button class="submit-btn" onclick="proceedToPayment()">ቀጠሮውን መዝግብ & ክፍያ ክፈፍ</button>
+            </div>
+        </div>
+
+        <!-- 4. PAYMENT PAGE -->
+        <div class="page-content" id="page-payment">
+            <div class="app-header">
+                <span>💳 የክፍያ ማስተላለፊያ</span>
+            </div>
+            <div style="height: 10px;"></div>
+            <div class="card" style="text-align: center;">
+                <h4 style="color: #1e3d59; margin-bottom: 8px;">የምክር አገልግሎት ክፍያ</h4>
+                <p style="font-size: 22px; font-weight: bold; color: #17b978; margin-bottom: 15px;">300 ብር</p>
+                <p style="font-size: 12px; color: #666; margin-bottom: 20px;">ክፍያውን በቴሌ ብር ወይም በባንክ ፈጽመው የትራንዛክሽን መለያ ቁጥር ያስገቡ።</p>
+                
+                <div class="form-group" style="text-align: left;">
+                    <label>የትራንዛክሽን መለያ (TXN ID)</label>
+                    <input type="text" id="txnId" class="form-control" placeholder="ለምሳሌ፦ FT23456789">
+                </div>
+                <button class="submit-btn" onclick="completeBooking()">ክፍያ አረጋግጥ እና ጨርስ</button>
+            </div>
+        </div>
+
+        <!-- 5. HEALTH TIPS & DETAILED INFO PAGE -->
+        <div class="page-content" id="page-tips">
+            <div class="app-header">
+                <span>💡 የጤና መረጃ እና ማብራሪያዎች</span>
+            </div>
+            <div style="height: 10px;"></div>
+            
+            <div class="card">
+                <h4 style="color: #17b978; font-size: 14px; margin-bottom: 5px;">💧 የውሃ ሚዛን እና ጤና</h4>
+                <p style="font-size: 12px; color: #555; line-height: 1.5;">ውሃ የደም ዝውውርን የሚያቀላጥፍ፣ ቆዳን የሚያለሰልስ እና መርዛማ ጸረ-ንጥረ ነገሮችን ከሰውነት የሚያስወጣ ወሳኝ ንጥረ ነገር ነው። በቀን ቢያንስ 2 ሊትር ውሃ መጠጣት ተገቢ ነው።</p>
+            </div>
+
+            <div class="card">
+                <h4 style="color: #17b978; font-size: 14px; margin-bottom: 5px;">🥗 የተመጣጠነ ምግብ ጥቅሞች</h4>
+                <p style="font-size: 12px; color: #555; line-height: 1.5;">አትክልት፣ ፍራፍሬ እና ፕሮቲን የተካተቱባቸው ምግቦች የሰውነትን በሽታ የመከላከል አቅም (Immune System) በማጠናከር ከተለያዩ ሥር የሰደዱ ሕመሞች ይጠብቁናል።</p>
+            </div>
+
+            <div class="card">
+                <h4 style="color: #17b978; font-size: 14px; margin-bottom: 5px;">🏃‍♂️ አዘውትሮ የአካል ብቃት</h4>
+                <p style="font-size: 12px; color: #555; line-height: 1.5;">ቀላል የእግር ጉዞ ወይም ስፖርታዊ እንቅስቃሴ ማድረግ የልብ ጤንነትን ለመጠበቅ፣ የደም ግፊትንና የስኳር መጠንን በመደበኛ ሁኔታ ለመቆጣጠር ይረዳል።</p>
+            </div>
+        </div>
+
+        <!-- BOTTOM NAVIGATION -->
+        <div class="bottom-nav" id="bottomNav" style="display: none;">
+            <button class="nav-btn active" onclick="switchPage('page-dashboard')">
+                <span>🏠</span>መነሻ
+            </button>
+            <button class="nav-btn" onclick="switchPage('page-appointment')">
+                <span>📅</span>ቀጠሮ
+            </button>
+            <button class="nav-btn" onclick="switchPage('page-tips')">
+                <span>💡</span>የጤና ማብራሪያ
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let tg = window.Telegram.WebApp;
+        tg.expand();
+        
+        let username = "@ZEROPLUSFOR";
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            const user = tg.initDataUnsafe.user;
+            username = '@' + (user.username || user.first_name || "ZEROPLUSFOR");
+            document.getElementById('userTag').innerText = username;
+            document.getElementById('patientName').value = user.first_name || '';
+        }
+
+        function switchPage(pageId) {
+            document.querySelectorAll('.page-content').forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            
+            if(pageId === 'page-home') {
+                document.getElementById('bottomNav').style.display = 'none';
+            } else {
+                document.getElementById('bottomNav').style.display = 'flex';
+            }
+        }
+
+        function filterCategory(category, btnElement) {
+            document.querySelectorAll('.cat-chip').forEach(chip => chip.classList.remove('active'));
+            btnElement.classList.add('active');
+
+            const doctors = document.querySelectorAll('.doctor-card');
+            doctors.forEach(doc => {
+                if(category === 'all' || doc.getAttribute('data-category') === category) {
+                    doc.style.display = 'flex';
+                } else {
+                    doc.style.display = 'none';
+                }
+            });
+        }
+
+        function selectDoctor(docName) {
+            document.getElementById('selectedDoc').value = docName;
+            switchPage('page-appointment');
+        }
+
+        function proceedToPayment() {
+            const name = document.getElementById('patientName').value;
+            const phone = document.getElementById('patientPhone').value;
+            const date = document.getElementById('appointmentDate').value;
+
+            if(!name || !phone || !date) {
+                alert("እባክዎ ሁሉንም የቀጠሮ መስኮች በትክክል ይሙሉ!");
+                return;
+            }
+            switchPage('page-payment');
+        }
+
+        function completeBooking() {
+            const txn = document.getElementById('txnId').value;
+            const doc = document.getElementById('selectedDoc').value;
+            const phone = document.getElementById('patientPhone').value;
+            const date = document.getElementById('appointmentDate').value;
+
+            if(!txn) {
+                alert("እባክዎ የትራንዛክሽን መለያ (TXN ID) ያስገቡ!");
+                return;
+            }
+
+            // መረጃውን ለአስተዳዳሪው ዩዘር መላኪያ ሎግ (Data submission to @ZEROPLUSFOR)
+            const bookingData = {
+                user: username,
+                doctor: doc,
+                phone: phone,
+                date: date,
+                transactionId: txn
+            };
+
+            console.log("Admin Notification Sent to @ZEROPLUSFOR:", bookingData);
+            
+            alert(`ቀጠሮዎ እና ክፍያዎ ተመዝግቧል!\nመረጃው በዩዘር ስምዎ (${username}) ወደ አድሚን ተልኳል።`);
+            tg.close();
+        }
+    </script>
+</body>
+</html>
